@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}{{ code }}{% endblock %}{% block page_heading %}Terjadi Kesalahan{% endblock %}{% block content %}<div class="error-page"><span class="error-code">{{ code }}</span><h1>Oops, ada kendala.</h1><p class="muted">{{ message }}</p><a class="btn btn-primary" href="{{ url_for('dashboard') }}">Kembali ke Dashboard</a></div>{% endblock %}

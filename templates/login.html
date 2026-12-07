@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block auth_content %}
+<div class="login-page">
+  <div class="login-visual">
+    <div class="login-brand">
+      <span class="brand-mark">S</span>
+      <strong>Surat masuk</strong>
+    </div><div class="login-copy">
+      <span class="eyebrow">SISTEM ADMINISTRASI DIGITAL</span>
+      <h1>Kelola surat masuk.<br><em>Lebih tertib.</em>
+      </h1>
+      <p>Catat, distribusikan, pantau, dan arsipkan surat masuk dalam satu sistem yang terintegrasi.</p>
+      <div class="login-decoration"><div class="paper p1">▤<small>Surat masuk</small></div>
+      <div class="paper p2">✓<small>Disposisi</small>
+      </div>
+      <div class="paper p3">▥<small>Laporan</small></div></div></div><div class="login-visual-foot">Administrasi yang rapi dimulai dari pencatatan yang baik.</div></div>
+  <div class="login-panel"><div class="login-box"><div class="login-mobile-brand"><span class="brand-mark">S</span><strong>Surat masuk</strong></div><span class="eyebrow">SELAMAT DATANG KEMBALI</span><h2>Masuk ke akun Anda</h2><p class="muted">Gunakan username dan password yang telah terdaftar.</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+    <form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Username<input name="username" type="text" placeholder="Masukkan username" autocomplete="username" required autofocus></label><label>Password<input name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required></label><label class="check-line"><input type="checkbox" name="remember"> Ingat saya</label><button class="btn btn-primary btn-block" type="submit">Masuk ke Dashboard <span>→</span></button></form>
+    <div class="login-hint">Belum memiliki akun? Hubungi administrator aplikasi.</div>
+  </div><div class="login-copyright">ArsipKu · Agenda Surat Masuk</div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Data Penerima{% endblock %}
+{% block page_heading %}Data Penerima Surat{% endblock %}
+{% block content %}
+<div class="page-title-row"><div><span class="eyebrow">DATA MASTER</span><h1>Data Penerima</h1><p class="muted">Daftar instansi atau orang yang menerima surat keluar.</p></div></div>
+<div class="master-grid">
+  <section class="panel form-panel">
+    <div class="panel-heading"><div><h3>Tambah Penerima</h3><p class="muted">Masukkan identitas penerima baru.</p></div></div>
+    <form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Nama Penerima <span class="required">*</span><input name="nama_penerima" required maxlength="150" placeholder="Nama instansi/orang"></label>
+      <label>Alamat<textarea name="alamat" rows="3" placeholder="Alamat lengkap"></textarea></label>
+      <label>Email<input type="email" name="email" placeholder="email@instansi.go.id"></label>
+      <label>Nomor Telepon<input name="no_telepon" maxlength="30" placeholder="Nomor kontak"></label>
+      <button class="btn btn-primary" type="submit">＋ Simpan Penerima</button>
+    </form>
+  </section>
+
+  <section class="panel table-panel">
+    <div class="panel-heading"><div><h3>Daftar Penerima <span class="count-pill">{{ penerima_list|length }}</span></h3></div>
+      <form method="get" class="inline-search"><input name="q" placeholder="Cari penerima..." value="{{ keyword }}"><button class="btn btn-light btn-xs">Cari</button></form>
+    </div>
+    {% if penerima_list %}<div class="table-wrap"><table><thead><tr><th>Nama Penerima</th><th>Email</th><th>Telepon</th><th>Aksi</th></tr></thead><tbody>
+      {% for p in penerima_list %}<tr>
+        <td><strong>{{ p.nama_penerima }}</strong><small class="table-subtext">{{ p.alamat or 'Alamat belum diisi' }}</small></td>
+        <td>{{ p.email or '-' }}</td>
+        <td>{{ p.no_telepon or '-' }}</td>
+        <td class="action-cell"><a class="btn btn-light btn-xs" href="{{ url_for('edit_penerima', id_penerima=p.id_penerima) }}">Edit</a>{% if current_user.role == 'admin' %}<form method="post" action="{{ url_for('hapus_penerima', id_penerima=p.id_penerima) }}" onsubmit="return confirm('Hapus data penerima ini?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger-outline btn-xs">Hapus</button></form>{% endif %}</td>
+      </tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty-state compact"><strong>Belum ada data penerima</strong><p>Tambahkan penerima melalui formulir di samping.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

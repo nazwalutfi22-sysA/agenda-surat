@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit Surat Keluar' if surat else 'Tambah Surat Keluar' }}{% endblock %}
+{% block page_heading %}{{ 'Edit Surat Keluar' if surat else 'Catat Surat Keluar' }}{% endblock %}
+{% block content %}
+<div class="page-title-row"><div><span class="eyebrow">FORMULIR AGENDA</span><h1>{{ 'Edit Data Surat Keluar' if surat else 'Pencatatan Surat Keluar Baru' }}</h1><p class="muted">Lengkapi informasi surat keluar pada kolom berikut.</p></div><a class="btn btn-light" href="{{ url_for('detail_surat_keluar', id_surat_keluar=surat.id_surat_keluar) if surat else url_for('daftar_surat_keluar') }}">← Kembali</a></div>
+<form method="post" enctype="multipart/form-data" class="form-layout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+<section class="panel form-panel"><div class="form-section-title"><span class="section-number">01</span><div><h3>Informasi Agenda</h3><p class="muted">Nomor agenda dan tanggal pengeluaran surat.</p></div></div><div class="form-grid">
+<label>Nomor Agenda <span class="required">*</span><input name="nomor_agenda" value="{{ request.form.get('nomor_agenda', surat.nomor_agenda if surat else '') }}" placeholder="Kosongkan untuk nomor otomatis (SK-...)" maxlength="30"></label>
+<label>Tanggal Keluar <span class="required">*</span><input type="date" name="tanggal_keluar" value="{{ request.form.get('tanggal_keluar', surat.tanggal_keluar.isoformat() if surat else today.isoformat()) }}" required></label>
+</div></section>
+
+<section class="panel form-panel"><div class="form-section-title"><span class="section-number">02</span><div><h3>Informasi Surat</h3><p class="muted">Data yang tercantum pada surat yang dikeluarkan.</p></div></div><div class="form-grid">
+<label>Nomor Surat <span class="required">*</span><input name="nomor_surat" value="{{ request.form.get('nomor_surat', surat.nomor_surat if surat else '') }}" maxlength="100" required></label>
+<label>Tanggal Surat<input type="date" name="tanggal_surat" value="{{ request.form.get('tanggal_surat', surat.tanggal_surat.isoformat() if surat and surat.tanggal_surat else '') }}"></label>
+<label>Penerima <span class="required">*</span><select name="id_penerima" required><option value="">Pilih penerima</option>{% for p in penerima_list %}<option value="{{ p.id_penerima }}" {% if request.form.get('id_penerima', surat.id_penerima|string if surat else '')|string == p.id_penerima|string %}selected{% endif %}>{{ p.nama_penerima }}</option>{% endfor %}</select><small class="field-help">Penerima belum tersedia? Tambahkan melalui menu Data Penerima.</small></label>
+<label>Klasifikasi Surat<select name="id_klasifikasi"><option value="">Tanpa klasifikasi</option>{% for k in klasifikasi_list %}<option value="{{ k.id_klasifikasi }}" {% if request.form.get('id_klasifikasi', surat.id_klasifikasi|string if surat and surat.id_klasifikasi else '')|string == k.id_klasifikasi|string %}selected{% endif %}>{{ k.kode_klasifikasi }} — {{ k.nama_klasifikasi }}</option>{% endfor %}</select></label>
+<label class="full-field">Perihal <span class="required">*</span><textarea name="perihal" rows="3" required>{{ request.form.get('perihal', surat.perihal if surat else '') }}</textarea></label>
+<label>Sifat Surat<select name="sifat_surat">{% for s in sifat_surat %}<option value="{{ s }}" {% if request.form.get('sifat_surat', surat.sifat_surat if surat else 'biasa') == s %}selected{% endif %}>{{ s|label_status }}</option>{% endfor %}</select></label>
+<label>Jumlah Lampiran<input type="number" name="jumlah_lampiran" min="0" max="999" value="{{ request.form.get('jumlah_lampiran', surat.jumlah_lampiran if surat else 0) }}"></label>
+<label>Status Surat<select name="status_surat">{% for s in status_surat_keluar %}<option value="{{ s }}" {% if request.form.get('status_surat', surat.status_surat if surat else 'draft') == s %}selected{% endif %}>{{ s|label_status }}</option>{% endfor %}</select></label>
+<label class="full-field">Keterangan<textarea name="keterangan" rows="2" placeholder="Catatan tambahan (opsional)">{{ request.form.get('keterangan', surat.keterangan if surat and surat.keterangan else '') }}</textarea></label>
+</div></section>
+
+<section class="panel form-panel"><div class="form-section-title"><span class="section-number">03</span><div><h3>Arsip Digital</h3><p class="muted">Unggah dokumen surat keluar atau pendukungnya.</p></div></div>
+<label class="upload-box"><span class="upload-symbol">↑</span><strong>Pilih file untuk diunggah</strong><small>Format PDF, PNG, JPG, JPEG · Maksimal 10 MB</small><input type="file" name="file_surat" accept=".pdf,.png,.jpg,.jpeg"></label>
+{% if surat and surat.file_surat %}<p class="field-help">File saat ini: <a href="{{ url_for('lampiran_surat_keluar', id_surat_keluar=surat.id_surat_keluar) }}" target="_blank">{{ surat.file_surat }}</a>. Unggah file baru untuk menggantinya.</p>{% endif %}
+</section>
+
+<div class="form-actions"><a href="{{ url_for('detail_surat_keluar', id_surat_keluar=surat.id_surat_keluar) if surat else url_for('daftar_surat_keluar') }}" class="btn btn-light">Batal</a><button class="btn btn-primary" type="submit">{{ 'Simpan Perubahan' if surat else 'Simpan Surat Keluar' }} →</button></div>
+</form>
+{% endblock %}

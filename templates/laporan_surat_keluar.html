@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Laporan Surat Keluar{% endblock %}
+{% block page_heading %}Laporan Surat Keluar{% endblock %}
+{% block content %}
+<div class="page-title-row"><div><span class="eyebrow">REKAPITULASI DAN PELAPORAN</span><h1>Laporan Agenda Surat Keluar</h1><p class="muted">Filter periode dan status surat keluar, lalu ekspor ke CSV untuk Excel.</p></div><a class="btn btn-primary" href="{{ url_for('export_laporan_surat_keluar', **request.args.to_dict()) }}">↓ Ekspor CSV</a></div>
+
+<section class="panel filter-panel"><form method="get" class="filter-grid">
+  <label class="grow">Cari<input name="q" value="{{ request.args.get('q','') }}" placeholder="Nomor, penerima, perihal..."></label>
+  <label>Dari tanggal<input type="date" name="dari" value="{{ request.args.get('dari','') }}"></label>
+  <label>Sampai tanggal<input type="date" name="sampai" value="{{ request.args.get('sampai','') }}"></label>
+  <label>Status<select name="status"><option value="">Semua status</option>{% for s in status_surat_keluar %}<option value="{{ s }}" {% if request.args.get('status') == s %}selected{% endif %}>{{ s|label_status }}</option>{% endfor %}</select></label>
+  <label>Sifat<select name="sifat"><option value="">Semua sifat</option>{% for s in sifat_surat %}<option value="{{ s }}" {% if request.args.get('sifat') == s %}selected{% endif %}>{{ s|label_status }}</option>{% endfor %}</select></label>
+  <div class="filter-actions"><button class="btn btn-primary">Tampilkan</button><a class="btn btn-light" href="{{ url_for('laporan_surat_keluar') }}">Reset</a></div>
+</form></section>
+
+<div class="report-stats">
+  <div class="report-stat"><small>Total hasil filter</small><strong>{{ ringkasan.total }}</strong></div>
+  <div class="report-stat"><small>Draft</small><strong>{{ ringkasan.draft }}</strong></div>
+  <div class="report-stat"><small>Terkirim</small><strong>{{ ringkasan.terkirim }}</strong></div>
+  <div class="report-stat"><small>Selesai</small><strong>{{ ringkasan.selesai }}</strong></div>
+</div>
+
+<section class="panel table-panel"><div class="panel-heading"><div><h3>Rincian Laporan</h3><p class="muted">{{ rows|length }} surat sesuai filter yang dipilih.</p></div><button class="btn btn-light btn-xs" onclick="window.print()" type="button">⎙ Cetak</button></div>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>No.</th><th>Nomor Agenda</th><th>Tanggal Keluar</th><th>Nomor Surat</th><th>Penerima</th><th>Perihal</th><th>Status</th></tr></thead><tbody>{% for s in rows %}<tr><td>{{ loop.index }}</td><td><a class="table-strong" href="{{ url_for('detail_surat_keluar', id_surat_keluar=s.id_surat_keluar) }}">{{ s.nomor_agenda }}</a></td><td>{{ s.tanggal_keluar|tanggal }}</td><td>{{ s.nomor_surat }}</td><td>{{ s.penerima.nama_penerima }}</td><td>{{ s.perihal }}</td><td><span class="badge badge-{{ s.status_surat }}">{{ s.status_surat|label_status }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty-state compact"><strong>Tidak ada data untuk filter ini</strong><p>Silakan ubah periode atau kriteria pencarian.</p></div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Detail Surat Keluar{% endblock %}
+{% block page_heading %}Detail Surat Keluar{% endblock %}
+{% block content %}
+<div class="page-title-row"><div><span class="eyebrow">ARSIP SURAT · {{ surat.nomor_agenda }}</span><h1>Detail Surat Keluar</h1><p class="muted">Informasi surat dan arsip digital surat keluar.</p></div><div class="action-row"><a href="{{ url_for('daftar_surat_keluar') }}" class="btn btn-light">← Kembali</a>{% if current_user.role in ['admin','staf'] %}<a href="{{ url_for('edit_surat_keluar', id_surat_keluar=surat.id_surat_keluar) }}" class="btn btn-primary">✎ Edit Surat</a>{% endif %}</div></div>
+
+<div class="detail-grid">
+<section class="panel detail-main">
+  <div class="detail-heading"><div><span class="eyebrow">NOMOR AGENDA</span><h2>{{ surat.nomor_agenda }}</h2></div><span class="badge badge-{{ surat.status_surat }}">{{ surat.status_surat|label_status }}</span></div>
+  <div class="detail-fields">
+    <div><small>Nomor Surat</small><strong>{{ surat.nomor_surat }}</strong></div>
+    <div><small>Tanggal Surat</small><strong>{{ surat.tanggal_surat|tanggal }}</strong></div>
+    <div><small>Tanggal Keluar</small><strong>{{ surat.tanggal_keluar|tanggal }}</strong></div>
+    <div><small>Sifat Surat</small><strong><span class="badge badge-sifat-{{ surat.sifat_surat }}">{{ surat.sifat_surat|label_status }}</span></strong></div>
+    <div><small>Penerima</small><strong>{{ surat.penerima.nama_penerima }}</strong></div>
+    <div><small>Klasifikasi</small><strong>{{ (surat.klasifikasi.kode_klasifikasi ~ ' — ' ~ surat.klasifikasi.nama_klasifikasi) if surat.klasifikasi else 'Tidak diklasifikasikan' }}</strong></div>
+    <div><small>Jumlah Lampiran</small><strong>{{ surat.jumlah_lampiran }} dokumen</strong></div>
+    <div><small>Dicatat Oleh</small><strong>{{ surat.pencatat.nama if surat.pencatat else '-' }}</strong></div>
+    <div class="full-detail"><small>Perihal</small><p>{{ surat.perihal }}</p></div>
+    {% if surat.keterangan %}<div class="full-detail"><small>Keterangan</small><p>{{ surat.keterangan }}</p></div>{% endif %}
+  </div>
+  {% if surat.file_surat %}<div class="attachment-card"><div class="attachment-icon">▤</div><div class="attachment-info"><strong>Dokumen Surat</strong><small>{{ surat.file_surat }}</small></div><a href="{{ url_for('lampiran_surat_keluar', id_surat_keluar=surat.id_surat_keluar) }}" class="btn btn-light btn-xs" target="_blank">Buka File ↗</a></div>{% else %}<div class="attachment-empty">Belum ada file hasil scan yang diunggah.</div>{% endif %}
+  {% if current_user.role == 'admin' %}<form method="post" action="{{ url_for('hapus_surat_keluar', id_surat_keluar=surat.id_surat_keluar) }}" onsubmit="return confirm('Hapus surat keluar ini?')" class="delete-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger-outline btn-xs" type="submit">Hapus Surat</button></form>{% endif %}
+</section>
+
+<aside class="panel detail-side">
+  <div class="panel-heading"><div><h3>Ringkasan</h3><p class="muted">Status pengeluaran surat</p></div></div>
+  <div class="status-summary">
+    <div class="status-step done"><span>✓</span><div><strong>Surat dicatat</strong><small>{{ surat.tanggal_keluar|tanggal }}</small></div></div>
+    <div class="status-step {% if surat.status_surat in ['terkirim','selesai'] %}done{% endif %}"><span>⇢</span><div><strong>Terkirim</strong><small>{{ 'Sudah dikirim ke penerima' if surat.status_surat in ['terkirim','selesai'] else 'Masih draft / belum terkirim' }}</small></div></div>
+    <div class="status-step {% if surat.status_surat == 'selesai' %}done{% endif %}"><span>✓</span><div><strong>Selesai</strong><small>{{ 'Telah selesai ditindaklanjuti' if surat.status_surat == 'selesai' else 'Belum selesai' }}</small></div></div>
+  </div>
+  <div class="notice-box" style="margin-top:12px"><strong>{{ surat.penerima.nama_penerima }}</strong>{% if surat.penerima.alamat %}<span>{{ surat.penerima.alamat }}</span>{% endif %}{% if surat.penerima.email %}<p>{{ surat.penerima.email }}{% if surat.penerima.no_telepon %} · {{ surat.penerima.no_telepon }}{% endif %}</p>{% endif %}</div>
+</aside>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><span class="eyebrow">RINGKASAN AKTIVITAS</span><h1>Selamat datang, {{ current_user.nama.split(' ')[0] }} 👋</h1><p class="muted">Berikut ringkasan pengelolaan surat masuk Anda.</p></div>{% if current_user.role in ['admin','staf'] %}<a class="btn btn-primary" href="{{ url_for('tambah_surat') }}">＋ Catat Surat Masuk</a>{% endif %}</div>
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-top"><span>Total Surat</span><span class="stat-icon blue">▤</span></div><strong>{{ total }}</strong><small>Seluruh surat tercatat</small></div>
+  <div class="stat-card"><div class="stat-top"><span>Belum Didisposisikan</span><span class="stat-icon amber">◷</span></div><strong>{{ diterima }}</strong><small>Menunggu tindak lanjut</small></div>
+  <div class="stat-card"><div class="stat-top"><span>Dalam Disposisi</span><span class="stat-icon violet">⇢</span></div><strong>{{ didisposisikan }}</strong><small>Sudah diteruskan</small></div>
+  <div class="stat-card"><div class="stat-top"><span>Selesai</span><span class="stat-icon green">✓</span></div><strong>{{ selesai }}</strong><small>Telah ditindaklanjuti</small></div>
+</div>
+<div class="dashboard-grid">
+  <section class="panel chart-panel"><div class="panel-heading"><div><h3>Tren Surat Masuk</h3><p class="muted">Jumlah surat dalam 6 bulan terakhir</p></div><span class="panel-icon">▥</span></div><div class="bar-chart">{% set max_value = (bulan_values|max if bulan_values else 0) %}{% for label in bulan_labels %}{% set value = bulan_values[loop.index0] %}<div class="bar-column"><div class="bar-value">{{ value }}</div><div class="bar-track"><div class="bar-fill" style="height: "{{ ((value / max_value * 100) if max_value else 0)|round(0) }}%"></div></div><small>{{ label }}</small></div>{% endfor %}</div></section>
+  <section class="panel quick-panel"><div class="panel-heading"><div><h3>Ikhtisar</h3><p class="muted">Aktivitas saat ini</p></div><span class="panel-icon">⌁</span></div><div class="quick-stat"><div><span>Surat bulan ini</span><strong>{{ masuk_bulan_ini }}</strong></div><span class="quick-dot blue-dot"></span></div><div class="quick-stat"><div><span>Disposisi aktif</span><strong>{{ disposisi_aktif }}</strong></div><span class="quick-dot violet-dot"></span></div><div class="quick-stat"><div><span>Disposisi untuk saya</span><strong>{{ disposisi_saya }}</strong></div><span class="quick-dot amber-dot"></span></div><a href="{{ url_for('laporan') }}" class="text-link">Lihat laporan lengkap →</a></section>
+</div>
+<section class="panel table-panel"><div class="panel-heading"><div><h3>Surat Masuk Terbaru</h3><p class="muted">8 surat terakhir yang tercatat di sistem</p></div><a href="{{ url_for('daftar_surat') }}" class="text-link">Lihat semua →</a></div>
+  {% if terbaru %}<div class="table-wrap"><table><thead><tr><th>Nomor Agenda</th><th>Pengirim</th><th>Perihal</th><th>Tanggal Terima</th><th>Status</th><th></th></tr></thead><tbody>{% for s in terbaru %}<tr><td><a class="table-strong" href="{{ url_for('detail_surat', id_surat=s.id_surat) }}">{{ s.nomor_agenda }}</a></td><td>{{ s.pengirim.nama_pengirim }}</td><td class="truncate-cell">{{ s.perihal }}</td><td>{{ s.tanggal_terima|tanggal }}</td><td><span class="badge badge-{{ s.status_surat }}">{{ s.status_surat|label_status }}</span></td><td><a class="icon-link" href="{{ url_for('detail_surat', id_surat=s.id_surat) }}">↗</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><span>▤</span><strong>Belum ada surat masuk</strong><p>Mulai dengan mencatat surat masuk pertama.</p>{% if current_user.role in ['admin','staf'] %}<a class="btn btn-primary" href="{{ url_for('tambah_surat') }}">Catat Surat</a>{% endif %}</div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Edit Penerima{% endblock %}
+{% block page_heading %}Edit Data Penerima{% endblock %}
+{% block content %}
+<div class="page-title-row"><div><span class="eyebrow">DATA MASTER</span><h1>Edit Penerima</h1></div><a class="btn btn-light" href="{{ url_for('data_penerima') }}">← Kembali</a></div>
+<div class="form-layout narrow-form"><section class="panel form-panel">
+  <form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nama Penerima<input name="nama_penerima" value="{{ item.nama_penerima }}" required></label>
+    <label>Alamat<textarea name="alamat" rows="3">{{ item.alamat or '' }}</textarea></label>
+    <label>Email<input type="email" name="email" value="{{ item.email or '' }}"></label>
+    <label>Nomor Telepon<input name="no_telepon" value="{{ item.no_telepon or '' }}"></label>
+    <div class="form-actions"><a class="btn btn-light" href="{{ url_for('data_penerima') }}">Batal</a><button class="btn btn-primary">Simpan Perubahan</button></div>
+  </form>
+</section></div>
+{% endblock %}
